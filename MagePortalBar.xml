@@ -1,0 +1,73 @@
+<Ui xmlns="http://blizzard.com" xmlns:xsi="http://w3.org" xsi:schemaLocation="http://blizzard.com ..\FrameXML\UI.xsd">
+    
+    <Script file="MagePortalBar.lua"/>
+
+    <!-- Main Square Anchor Action Button -->
+    <Button name="MagePortalBarAnchor" parent="UIParent" inherits="UIPanelButtonTemplate" movable="true">
+        <Size x="36" y="36"/>
+        <Anchors>
+            <Anchor point="CENTER" relativeTo="UIParent" relativePoint="CENTER" x="0" y="0"/>
+        </Anchors>
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString name="$parentInstruction" inherits="GameFontNormalSmall">
+                    <Anchors>
+                        <Anchor point="TOP" relativeTo="MagePortalBarAnchor" relativePoint="BOTTOM" x="0" y="-4"/>
+                    </Anchors>
+                    <Color r="1" g="0.82" b="0" a="1"/>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+                self:RegisterForDrag("LeftButton");
+                self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+                self:SetText("M");
+                
+                -- Register for the event that tells us when saved data is ready
+                self:RegisterEvent("ADDON_LOADED");
+                
+                local txt = getglobal(self:GetName().."Instruction");
+                if txt then
+                    txt:SetText("L:T | R:P");
+                end
+            </OnLoad>
+            <OnEvent>
+                -- Pass events directly to our Lua file logic
+                MagePortalBar_OnEvent(self, event, arg1);
+            </OnEvent>
+            <OnDragStart>
+                self:StartMoving();
+            </OnDragStart>
+            <OnDragStop>
+                self:StopMovingOrSizing();
+                -- Save the new location immediately after you drop it
+                MagePortalBar_SavePosition(self);
+            </OnDragStop>
+            <OnClick>
+                MagePortalBar_ToggleMenu(arg1);
+            </OnClick>
+        </Scripts>
+    </Button>
+
+    <!-- The expandable box that grows upward -->
+    <Frame name="MagePortalBarMenu" parent="MagePortalBarAnchor" hidden="true">
+        <Size x="42" y="42"/>
+        <Anchors>
+            <Anchor point="BOTTOM" relativeTo="MagePortalBarAnchor" relativePoint="TOP" x="0" y="4"/>
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBackground">
+                    <Color r="0" g="0" b="0" a="0.6"/>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+                MagePortalBar_OnMenuLoad(self);
+            </OnLoad>
+        </Scripts>
+    </Frame>
+
+</Ui>
